@@ -1,0 +1,13 @@
+# Core packages (required). On Windows on ARM install torch first:
+#   .venv\Scripts\python -m pip install torch --extra-index-url https://download.pytorch.org/whl
+torch>=2.7
+numpy
+scipy
+rich
+sounddevice>=0.5.5
+
+# Optional - install one by one; the tool works without them:
+#   soundfile      -> FLAC/OGG/MP3 files and the LibriSpeech pool (otherwise use: setup --pool arctic)
+#   speechbrain    -> strongest attacker (ECAPA-TDNN)
+#   resemblyzer    -> medium attacker (GE2E)
+#   openai-whisper -> automatic word check

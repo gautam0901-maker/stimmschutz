@@ -4,7 +4,7 @@
 
 Stimmschutz ("voice protection") will be a free, open-source desktop program that replaces a person's voice in audio or video recordings with an artificial voice that belongs to nobody – and then tests how recognizable the person still is.
 
-> **Status:** Research phase completed (October 2026). No release yet. This repository documents the problem, the planned method and the roadmap.
+> **Status (December 2026):** working command-line prototype (v0.2) – record your voice, get it back in a voice of nobody with a randomized rhythm, plus a self-attack risk report. Not yet a release for non-technical users.
 
 ---
 
@@ -41,7 +41,7 @@ Recording (audio or video)
    ↓  4. Rebuild      – a neural vocoder (HiFi-GAN) produces clear audio
    ↓  5. Check        – independent attacker tests try to re-identify the speaker;
                         speech recognition checks the words are correct
-Result:  safe    unsure    not safe   (+ hidden file metadata removed)
+Result: 🟢 safe   🟡 unsure   🔴 not safe   (+ hidden file metadata removed)
 ```
 
 Details: [docs/method.md](docs/method.md)
@@ -55,6 +55,52 @@ Details: [docs/method.md](docs/method.md)
 
 ---
 
+## Try the prototype
+
+Needs Python 3.10–3.12 and about 3 GB of disk space. Everything runs on the CPU; after the one-time download nothing leaves your computer.
+
+```bash
+git clone https://github.com/gautam0901-maker/stimmschutz.git
+cd stimmschutz
+python -m venv .venv
+# Windows: .venv\Scripts\python.exe -m pip install -r requirements.txt
+# macOS/Linux:
+.venv/bin/pip install -r requirements.txt
+
+python run.py setup      # once: models (~1.3 GB) + LibriSpeech voice pool (~340 MB)
+python run.py record     # speak 10–30 s, press Enter, hear before/after + risk report
+python run.py anonymize -i interview.wav
+```
+
+What the prototype does today:
+
+| Step | Status |
+|---|---|
+| Content features + vocoder (WavLM + HiFi-GAN, from kNN-VC) | ✅ re-implemented without torchaudio, chunked for long recordings |
+| **One-time voice:** fresh random mix of pool speakers per recording | ✅ |
+| **Rhythm anonymization:** syllables found from loudness, random smooth speed changes, pause changes | ✅ (small measured effect so far) |
+| **Attacker-in-the-loop:** calibrated re-identification risk, automatic retries | ✅ ECAPA / GE2E / built-in fallback |
+| Automatic word check (lists only differing words) | ✅ optional, with Whisper |
+| Speaker selection in interviews, video, desktop UI, ONNX/INT8 | planned |
+
+Windows on ARM (Snapdragon): install Python 3.12 **ARM64**, then `pip install torch --extra-index-url https://download.pytorch.org/whl` before the other requirements.
+
+---
+
+## First experiment (November 2026)
+
+kNN-VC on a CPU only (2 threads), 3 LibriSpeech speakers, independent speaker encoder (GE2E):
+
+| | Similarity to the speaker's other recording |
+|---|---|
+| Unprotected | 0.935 |
+| **After anonymization** | **0.638** |
+| Two different people (reference) | 0.590 |
+
+About 0.3 s of compute per second of audio. Not a privacy proof: with a tiny voice pool, two anonymized recordings of the same person were still easy to link, and the voice sounded robotic – which led to the one-time voice, the larger pool and the rhythm module in the prototype. Details: [experiments/01_first_cpu_test](experiments/01_first_cpu_test/README.md).
+
+---
+
 ## Who it is for
 
 - Freelance journalists, local newsrooms, podcasters and documentary makers
@@ -64,15 +110,17 @@ Details: [docs/method.md](docs/method.md)
 
 ---
 
-## Roadmap (planned)
+## Roadmap
 
 - [x] Problem and user research
 - [x] Analysis of existing tools and research
 - [x] Method selection
-- [ ] First CPU test: anonymize sample recordings and measure speaker similarity
-- [ ] Offline pipeline (analysis → anonymization → vocoder)
-- [ ] Rhythm (duration) perturbation
-- [ ] Built-in risk test with several attacker models
+- [x] First CPU test: anonymize sample recordings and measure speaker similarity
+- [x] Offline pipeline (analysis → anonymization → vocoder) – prototype v0.2
+- [x] Rhythm (duration) perturbation – first version
+- [x] Built-in risk test with automatic retries – first version
+- [ ] Proper privacy evaluation (EER, informed attackers, many speakers)
+- [ ] German voice pool
 - [ ] Speaker selection for interviews (diarization)
 - [ ] Video support and metadata removal
 - [ ] Model compression (ONNX + INT8) and CPU benchmarks
@@ -102,4 +150,4 @@ Gautam Ramesh – M.Sc. Business Intelligence & Data Analytics, Hochschule Emden
 
 ## License
 
-To be decided before the first code release (likely GPL-3.0, to stay compatible with reused research code).
+Code: [MIT](LICENSE). Model weights are downloaded from [kNN-VC](https://github.com/bshall/knn-vc) (MIT); voice pool data: LibriSpeech (CC BY 4.0) or CMU ARCTIC.

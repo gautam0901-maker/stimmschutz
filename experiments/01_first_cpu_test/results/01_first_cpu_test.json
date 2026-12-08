@@ -1,0 +1,70 @@
+{
+  "setup": {
+    "method": "kNN-VC (WavLM-Large layer 6 + prematched HiFi-GAN), pool = other speakers",
+    "verifier": "Resemblyzer GE2E speaker encoder, cosine similarity",
+    "topk": 4,
+    "device": "cpu",
+    "threads": 2,
+    "wavlm_params_million": 315.5,
+    "hifigan_params_million": 16.5,
+    "model_load_seconds": 6.1,
+    "n_speakers": 3
+  },
+  "mean": {
+    "genuine_similarity": 0.935,
+    "anonymized_similarity": 0.638,
+    "impostor_similarity_mean": 0.59,
+    "informed_attacker_similarity": 0.947,
+    "real_time_factor": 0.29
+  },
+  "per_speaker": [
+    {
+      "speaker": "198-209-0000",
+      "segment_seconds": 6.96,
+      "genuine_similarity": 0.926,
+      "anonymized_similarity": 0.617,
+      "impostor_similarity_mean": 0.592,
+      "informed_attacker_similarity": 0.942,
+      "similarity_to_pool_speakers": {
+        "3436-172162-0000": 0.875,
+        "5703-47212-0000": 0.67
+      },
+      "median_f0_original_hz": 261.7,
+      "median_f0_anonymized_hz": 147.7,
+      "conversion_seconds": 1.95,
+      "real_time_factor": 0.28
+    },
+    {
+      "speaker": "3436-172162-0000",
+      "segment_seconds": 8.37,
+      "genuine_similarity": 0.944,
+      "anonymized_similarity": 0.65,
+      "impostor_similarity_mean": 0.604,
+      "informed_attacker_similarity": 0.951,
+      "similarity_to_pool_speakers": {
+        "198-209-0000": 0.633,
+        "5703-47212-0000": 0.816
+      },
+      "median_f0_original_hz": 143.5,
+      "median_f0_anonymized_hz": 101.5,
+      "conversion_seconds": 2.39,
+      "real_time_factor": 0.29
+    },
+    {
+      "speaker": "5703-47212-0000",
+      "segment_seconds": 7.42,
+      "genuine_similarity": 0.935,
+      "anonymized_similarity": 0.647,
+      "impostor_similarity_mean": 0.575,
+      "informed_attacker_similarity": 0.948,
+      "similarity_to_pool_speakers": {
+        "198-209-0000": 0.658,
+        "3436-172162-0000": 0.894
+      },
+      "median_f0_original_hz": 78.3,
+      "median_f0_anonymized_hz": 155.6,
+      "conversion_seconds": 2.26,
+      "real_time_factor": 0.3
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# large downloads and local results - never commit
+assets/
+outputs/
+experiments/*/models/
+experiments/*/third_party/
+experiments/*/data/
+*.part
+*.pt
+.venv/
+__pycache__/
+*.pyc
